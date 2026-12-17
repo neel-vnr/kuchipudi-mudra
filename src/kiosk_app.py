@@ -336,7 +336,7 @@ class InteractiveMudraKiosk:
     def __init__(
         self,
         camera_index: Optional[int] = 0,
-        default_model: str = "V1",  # V1 is default production model
+        default_model: str = "V7",  # V7 hybrid is the flagship model
         screen_size: Tuple[int, int] = (1280, 720),
         enable_audio: bool = True,
     ) -> None:
@@ -1370,7 +1370,7 @@ def _acquire_single_instance(port: int = 50505):
 def main():
     parser = argparse.ArgumentParser(description="Kuchipudi Mudra Learning Studio Kiosk")
     parser.add_argument("--camera", type=int, default=0, help="Camera index")
-    parser.add_argument("--model", type=str, default="AUTO", choices=["AUTO", "V1", "V2", "V3", "V4", "V5"], help="Default model (AUTO default)")
+    parser.add_argument("--model", type=str, default="V7", choices=["AUTO", "V1", "V2", "V3", "V4", "V5", "V7"], help="Default model (V7 hybrid default)")
     parser.add_argument("--max-frames", type=int, default=None, help="Max frames for test mode")
     parser.add_argument("--save-sample", type=Path, default=None, help="Path to save UI screenshot")
     parser.add_argument("--eval-dashboard", action="store_true", help="Start directly in Evaluation Dashboard mode")

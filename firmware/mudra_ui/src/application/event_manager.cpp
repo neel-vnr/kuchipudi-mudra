@@ -285,6 +285,8 @@ void EventManager::handlePlainCommand(const char* line) {
         ui_.startCalibration();
     } else if (iequals(text, "CAL:CANCEL")) {
         ui_.cancelCalibration();
+    } else if (iequals(text, "CAL:RESET")) {
+        ui_.resetTouchCalibration();
     } else if (startsWithIgnoreCase(text, "IMGBEGIN:")) {
         int w = 0;
         int h = 0;

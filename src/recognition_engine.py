@@ -244,6 +244,13 @@ class MudraRecognitionEngine:
             "feature_config": "angles_distances",
             "feature_dim": 98,
         },
+        "V7": {
+            "name": "V7 Hybrid GCN + Geometry",
+            "path": "models/v7_hybrid_experiment/v7_hybrid_model.pth",
+            "feature_config": "angles_distances",
+            "feature_dim": 98,
+            "type": "hybrid_torch",
+        },
     }
 
     def __init__(
@@ -318,7 +325,19 @@ class MudraRecognitionEngine:
                 logger.warning(f"Model file {m_path} not found. Falling back to {alt_path}")
                 m_path = alt_path
             logger.info(f"Loading {cfg['name']} from {m_path}...")
-            self._loaded_models[model_key] = joblib.load(m_path)
+            if cfg.get("type") == "hybrid_torch":
+                # V7: PyTorch hybrid bundle with its own geometry scaler and
+                # label encoder sitting next to the checkpoint.
+                from v7_model import V7HybridBundle
+
+                folder = m_path.parent
+                self._loaded_models[model_key] = V7HybridBundle(
+                    str(m_path),
+                    str(folder / "v7_geometry_scaler.joblib"),
+                    str(folder / "v7_label_encoder.joblib"),
+                )
+            else:
+                self._loaded_models[model_key] = joblib.load(m_path)
 
         return self._loaded_models[model_key]
 
@@ -413,6 +432,13 @@ class MudraRecognitionEngine:
         model = self._load_model(effective_key)
 
         def _get_pred_for_pts(p_21_3: np.ndarray) -> Tuple[str, float, np.ndarray]:
+            if eff_cfg.get("type") == "hybrid_torch":
+                # V7 hybrid: GCN over landmarks + standardised 98 geometric features.
+                f_98 = extract_v4_features(p_21_3, feature_config="angles_distances")
+                raw_probs = model.predict_proba(p_21_3, f_98)
+                probs = normalize_probabilities(raw_probs)
+                idx = int(np.argmax(probs))
+                return str(model.classes_[idx]), float(probs[idx]), probs
             if feature_cfg_name == "control":
                 vec = p_21_3.flatten().reshape(1, -1)
             else:

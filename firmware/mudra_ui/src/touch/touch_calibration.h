@@ -19,9 +19,11 @@ namespace touch_cfg {
 constexpr uint16_t kDefaultRawMin = 60;
 constexpr uint16_t kDefaultRawMax = 960;
 
-// Contact detection: 10-bit pressure counts. A press must exceed this.
-// Idle sits around 150-200, a firm press reads 600+.
+// Contact detection: 10-bit pressure counts. A press must exceed this;
+// it is released only once pressure falls below the (lower) release value,
+// which prevents chatter around the threshold.
 constexpr uint16_t kTouchThreshold = 300;
+constexpr uint16_t kTouchReleaseThreshold = 180;
 
 // A short press produces a tap. Longer holds are ignored (prevents accidental
 // taps during cleaning or holding the panel).

@@ -1,0 +1,36 @@
+                  precision    recall  f1-score   support
+
+        1-Pataka       0.81      1.00      0.90        35
+      10-Shikara       0.97      1.00      0.99        34
+      11-Kapitta       1.00      1.00      1.00        33
+12-Katakamukha_1       0.67      0.93      0.78        30
+13-Katakamukha_2       1.00      1.00      1.00        28
+14-Katakamukha_3       1.00      0.97      0.98        31
+        15-Suchi       0.97      1.00      0.98        32
+  16-Chandrakala       1.00      1.00      1.00        35
+   17-Padmakosha       0.87      0.87      0.87        30
+18-Sarpashirasha       0.97      0.94      0.96        34
+ 19-Mrugashirsha       0.94      0.97      0.95        32
+     2-Tripataka       0.88      0.83      0.85        35
+   20-Simhamukha       0.97      1.00      0.98        31
+      21-Kangula       0.76      0.64      0.70        25
+     22-Alapadma       0.97      1.00      0.99        35
+     23-Chathura       0.83      0.75      0.79        32
+     24-Bhramara       0.71      0.54      0.61        28
+    25-Hamsassya       0.97      0.94      0.96        35
+  26-Hamsapaksha       0.82      0.70      0.75        33
+    27-Samdamsha       0.79      0.79      0.79        33
+       28-Mukula       0.80      0.87      0.83        23
+   29-Tamrachuda       0.93      1.00      0.97        28
+   3-Ardhapataka       0.89      0.91      0.90        35
+     30-Trishula       1.00      0.94      0.97        32
+ 4-Kartharimukha       0.94      0.91      0.92        32
+        5-Mayura       1.00      1.00      1.00        34
+  6-Ardhachandra       1.00      1.00      1.00        35
+         7-Arala       1.00      0.97      0.99        35
+    8-Shukatunda       0.94      0.91      0.93        35
+        9-Mushti       1.00      0.97      0.98        33
+
+        accuracy                           0.92       963
+       macro avg       0.91      0.91      0.91       963
+    weighted avg       0.92      0.92      0.91       963

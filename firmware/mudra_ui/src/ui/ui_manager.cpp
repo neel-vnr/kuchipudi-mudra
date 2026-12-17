@@ -159,6 +159,13 @@ void UiManager::cancelCalibration() {
     show(Screen::Settings);
 }
 
+void UiManager::resetTouchCalibration() {
+    touch_.resetCalibration();
+#if MUDRA_SERIAL_CONSOLE
+    Serial.println("# touch calibration reset to defaults");
+#endif
+}
+
 void UiManager::handleCalibrationTap(const touch::Point& point) {
     // Cancel zone: top-right corner.
     if (point.y < 32 && point.x > display_.width() - 80) {

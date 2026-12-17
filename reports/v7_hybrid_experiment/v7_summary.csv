@@ -1,0 +1,2 @@
+model,best_epoch,validation_macro_f1,test_accuracy,test_macro_f1,test_samples
+V7_Hybrid_GCN_Geometry,49,0.9360323678154203,0.9158878504672897,0.9102413056032941,963

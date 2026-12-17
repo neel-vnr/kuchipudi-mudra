@@ -115,7 +115,10 @@ void Driver::poll(uint32_t now) {
     }
 #endif
 
-    const bool down = readSense() > touch_cfg::kTouchThreshold;
+    // Hysteresis: press above the upper threshold, release below the lower one.
+    const uint16_t pressure = readSense();
+    const bool down = pressed_ ? (pressure > touch_cfg::kTouchReleaseThreshold)
+                               : (pressure > touch_cfg::kTouchThreshold);
 
     if (down) {
         releaseCount_ = 0;
@@ -207,10 +210,20 @@ void Driver::measure(int16_t& x, int16_t& y, int16_t& z) {
     pinMode(board_pins::TOUCH_XM, OUTPUT);
     digitalWrite(board_pins::TOUCH_XM, LOW);
     delayMicroseconds(80);
-    int sum = 0;
-    for (uint8_t i = 0; i < kSamples; ++i) sum += analogRead(board_pins::TOUCH_YP);
-    gRawXwiper = sum / kSamples;
-    x = static_cast<int16_t>(1023 - (sum / kSamples) / 4);
+    // Median of three samples: rejects a single spike caused by the shared LCD
+    // bus rather than letting it skew the tap position.
+    auto median3 = [](int a, int b, int c) -> int {
+        if (a > b) { const int t = a; a = b; b = t; }
+        if (b > c) { const int t = b; b = c; c = t; }
+        if (a > b) { const int t = a; a = b; b = t; }
+        return b;
+    };
+
+    int samples[3];
+    for (uint8_t i = 0; i < kSamples; ++i) samples[i] = analogRead(board_pins::TOUCH_YP);
+    const int mx = median3(samples[0], samples[1], samples[2]);
+    gRawXwiper = mx;
+    x = static_cast<int16_t>(1023 - mx / 4);
 
     // --- Y: drive the Y sheet, read the X- wiper -------------------------
     pinMode(board_pins::TOUCH_XP, INPUT);
@@ -222,10 +235,10 @@ void Driver::measure(int16_t& x, int16_t& y, int16_t& z) {
     pinMode(board_pins::TOUCH_YM, OUTPUT);
     digitalWrite(board_pins::TOUCH_YM, LOW);
     delayMicroseconds(80);
-    sum = 0;
-    for (uint8_t i = 0; i < kSamples; ++i) sum += analogRead(board_pins::TOUCH_XM);
-    gRawYwiper = sum / kSamples;
-    y = static_cast<int16_t>(1023 - (sum / kSamples) / 4);
+    for (uint8_t i = 0; i < kSamples; ++i) samples[i] = analogRead(board_pins::TOUCH_XM);
+    const int my = median3(samples[0], samples[1], samples[2]);
+    gRawYwiper = my;
+    y = static_cast<int16_t>(1023 - my / 4);
 
     // --- Pressure: X+ = GND, Y- = 3V3, X- and Y+ high impedance ----------
     pinMode(board_pins::TOUCH_XP, OUTPUT);
@@ -276,6 +289,27 @@ bool Driver::loadCalibration() {
     const size_t read = prefs.getBytes(touch_cfg::kNvsKey, values, sizeof(values));
     prefs.end();
     if (read != sizeof(values)) return false;
+
+    // Never trust stored values blindly: a stale or garbled calibration would
+    // make every tap land in the wrong place. Check that the transform is
+    // finite and maps a plausible raw range across the 240x320 screen.
+    for (int i = 0; i < 6; ++i) {
+        if (!isfinite(values[i])) return false;
+    }
+    const int16_t probe[4][2] = {{200, 300}, {900, 300}, {200, 800}, {900, 800}};
+    float minX = 1e9f, maxX = -1e9f, minY = 1e9f, maxY = -1e9f;
+    for (int i = 0; i < 4; ++i) {
+        const float fx = values[0] * probe[i][0] + values[1] * probe[i][1] + values[2];
+        const float fy = values[3] * probe[i][0] + values[4] * probe[i][1] + values[5];
+        if (!isfinite(fx) || !isfinite(fy)) return false;
+        if (fx < minX) minX = fx;
+        if (fx > maxX) maxX = fx;
+        if (fy < minY) minY = fy;
+        if (fy > maxY) maxY = fy;
+    }
+    if ((maxX - minX) < 120.0f || (maxY - minY) < 120.0f) return false;
+    if (maxX < 0.0f || minX > 240.0f || maxY < 0.0f || minY > 320.0f) return false;
+
     a_ = values[0];
     b_ = values[1];
     c_ = values[2];

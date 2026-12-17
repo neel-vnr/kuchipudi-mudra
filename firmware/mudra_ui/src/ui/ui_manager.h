@@ -42,6 +42,8 @@ public:
     void simulateTap(int16_t x, int16_t y);
     void startCalibration();
     void cancelCalibration();
+    // Drops any stored NVS calibration and returns to the built-in defaults.
+    void resetTouchCalibration();
 
     // Force a full repaint of the current screen.
     void repaint() { renderCurrent(); }

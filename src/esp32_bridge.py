@@ -464,10 +464,10 @@ class Bridge:
 
     def ensure_engine(self) -> MudraRecognitionEngine:
         if self.engine is None:
-            print("[model] loading V5 only ...")
-            # V1-V4 are not needed by the bridge; skipping them saves several
-            # seconds of start-up and a lot of memory.
-            self.engine = MudraRecognitionEngine(default_model="V5", warm_load=["V5"])
+            print("[model] loading V7 hybrid (flagship) only ...")
+            # The other models are not needed by the bridge; loading only V7
+            # keeps startup short and memory low.
+            self.engine = MudraRecognitionEngine(default_model="V7", warm_load=["V7"])
         return self.engine
 
     def open_camera(self) -> None:
@@ -753,7 +753,7 @@ class Bridge:
             print("[warm] studio mode: camera and model belong to kiosk_app.py")
             return
 
-        print("[warm] loading V5 model ...")
+        print("[warm] loading V7 model ...")
         engine = self.ensure_engine()
 
         try:

@@ -104,6 +104,13 @@ void UiManager::handlePoint(const touch::Point& point) {
     Serial.printf("# tap raw=%d,%d -> %d,%d phase=%u\n", point.rawX, point.rawY, point.x, point.y,
                   static_cast<unsigned>(calibrationPhase_));
 #endif
+    // Generous Back target: anywhere in the top-left header corner. The drawn
+    // arrow is small and finger taps aimed at it often landed just to its right.
+    if (calibrationPhase_ == CalibrationPhase::Idle && point.x >= 0 && point.x < 100 && point.y >= 0 &&
+        point.y < 60) {
+        if (handler_) handler_(UiAction::Back);
+        return;
+    }
     if (calibrationPhase_ == CalibrationPhase::Target) {
         handleCalibrationTap(point);
         return;

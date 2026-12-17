@@ -387,6 +387,10 @@ class Bridge:
             self._warmed = True
         if self.kiosk_mode:
             self.launch_kiosk()
+        elif self.capture is not None:
+            # Camera is already live: keep the viewfinder on screen instead of
+            # covering it with the static placard.
+            self.idle_viewfinder(force=True)
         else:
             self.show_idle_window("ESP32 connected", "Choose a task on the display")
 

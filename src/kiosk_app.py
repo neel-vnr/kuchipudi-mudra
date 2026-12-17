@@ -346,7 +346,10 @@ class InteractiveMudraKiosk:
         self.debug_mode = False
 
         logger.info(f"Initializing Recognition Engine with default production model: {default_model}")
-        self.rec_engine = MudraRecognitionEngine(default_model=default_model)
+        # Load only the selected model (V7 by default). Loading every version
+        # would add seconds of startup and hundreds of MB of RAM for nothing.
+        warm_models = None if default_model == "AUTO" else [default_model]
+        self.rec_engine = MudraRecognitionEngine(default_model=default_model, warm_load=warm_models)
 
         logger.info("Initializing Correction Engine...")
         self.corr_engine = MudraCorrectionEngine()
